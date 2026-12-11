@@ -1,18 +1,15 @@
-// A minimal test with no test framework. Step 2 replaces this with GoogleTest.
-#include <iostream>
+#include <gtest/gtest.h>
 
 #include "robot/speed.hpp"
 
-int failures = 0;
-
-void check(bool ok, const char* what) {
-    std::cout << (ok ? "PASS " : "FAIL ") << what << "\n";
-    if (!ok) ++failures;
+TEST(ClampSpeed, InsideLimitUnchanged) {
+    EXPECT_EQ(robot::clamp_speed(0.5, 1.5), 0.5);
 }
 
-int main() {
-    check(robot::clamp_speed(0.5, 1.5) == 0.5, "speed inside the limit stays the same");
-    check(robot::clamp_speed(5.0, 1.5) == 1.5, "too fast forward is capped");
-    check(robot::clamp_speed(-5.0, 1.5) == -1.5, "too fast backward is capped");
-    return failures == 0 ? 0 : 1;  // exit code 0 = all passed
+TEST(ClampSpeed, CapsForward) {
+    EXPECT_EQ(robot::clamp_speed(5.0, 1.5), 1.5);
+}
+
+TEST(ClampSpeed, CapsBackward) {
+    EXPECT_EQ(robot::clamp_speed(-5.0, 1.5), -1.5);
 }
