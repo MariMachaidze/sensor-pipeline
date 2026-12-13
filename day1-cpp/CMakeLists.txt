@@ -35,7 +35,7 @@ target_link_libraries(mission PRIVATE mission_core)
 
 # Target 3: the tests, now using GoogleTest (gtest_main supplies main())
 add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp
-  tests/test_unique_ptr.cpp)
+  tests/test_unique_ptr.cpp tests/test_ownership.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
@@ -47,6 +47,12 @@ add_executable(leak_demo demos/leak_demo.cpp)
 # Step 5: two UniquePtrs owning the same object, to see a double delete
 add_executable(two_owners_demo demos/two_owners_demo.cpp)
 target_include_directories(two_owners_demo PRIVATE include)
+
+# Step 6: shared_ptr cycle (leaks) and the weak_ptr fix (doesn't)
+add_executable(cycle_demo demos/cycle_demo.cpp)
+target_include_directories(cycle_demo PRIVATE include)
+add_executable(fixed_demo demos/fixed_demo.cpp)
+target_include_directories(fixed_demo PRIVATE include)
 
 # Register every TEST(...) with ctest
 enable_testing()
