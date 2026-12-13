@@ -11,17 +11,29 @@ FetchContent_Declare(googletest
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(googletest)
 
+# Download nlohmann/json (the JSON library) the same way
+FetchContent_Declare(json
+  URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_MakeAvailable(json)
+
 # Target 1: the library (shared code, no main)
-add_library(robot_core src/speed.cpp)
 target_include_directories(robot_core PUBLIC include)
 
 # Target 2: the program
 add_executable(robot_app app/main.cpp)
 target_link_libraries(robot_app PRIVATE robot_core)
 
+# Step 3: mission tracker library + its command-line program
+add_library(mission_core src/mission.cpp)
+target_include_directories(mission_core PUBLIC include)
+target_link_libraries(mission_core PRIVATE nlohmann_json::nlohmann_json)
+
+add_executable(mission app/mission_cli.cpp)
+target_link_libraries(mission PRIVATE mission_core)
+
 # Target 3: the tests, now using GoogleTest (gtest_main supplies main())
-add_executable(robot_tests tests/test_speed.cpp)
-target_link_libraries(robot_tests PRIVATE robot_core GTest::gtest_main)
+target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
 add_executable(asan_demo demos/asan_demo.cpp)
