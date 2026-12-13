@@ -18,6 +18,7 @@ FetchContent_Declare(json
 FetchContent_MakeAvailable(json)
 
 # Target 1: the library (shared code, no main)
+add_library(robot_core src/speed.cpp src/serial_port.cpp)
 target_include_directories(robot_core PUBLIC include)
 
 # Target 2: the program
@@ -33,10 +34,14 @@ add_executable(mission app/mission_cli.cpp)
 target_link_libraries(mission PRIVATE mission_core)
 
 # Target 3: the tests, now using GoogleTest (gtest_main supplies main())
+add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
 add_executable(asan_demo demos/asan_demo.cpp)
+
+# Step 4: opens files and never closes them, to see what a leak does
+add_executable(leak_demo demos/leak_demo.cpp)
 
 # Register every TEST(...) with ctest
 enable_testing()
