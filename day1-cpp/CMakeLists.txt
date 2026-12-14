@@ -18,7 +18,7 @@ FetchContent_Declare(json
 FetchContent_MakeAvailable(json)
 
 # Target 1: the library (shared code, no main)
-add_library(robot_core src/speed.cpp src/serial_port.cpp)
+add_library(robot_core src/speed.cpp src/serial_port.cpp src/sensor_log.cpp)
 target_include_directories(robot_core PUBLIC include)
 
 # Target 2: the program
@@ -35,7 +35,7 @@ target_link_libraries(mission PRIVATE mission_core)
 
 # Target 3: the tests, now using GoogleTest (gtest_main supplies main())
 add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp
-  tests/test_unique_ptr.cpp tests/test_ownership.cpp)
+  tests/test_unique_ptr.cpp tests/test_ownership.cpp tests/test_sensor_log.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
@@ -53,6 +53,11 @@ add_executable(cycle_demo demos/cycle_demo.cpp)
 target_include_directories(cycle_demo PRIVATE include)
 add_executable(fixed_demo demos/fixed_demo.cpp)
 target_include_directories(fixed_demo PRIVATE include)
+
+# Step 7: sensor reading logger + a demo for the predictions
+add_executable(sensor_stats app/sensor_stats.cpp)
+target_link_libraries(sensor_stats PRIVATE robot_core)
+add_executable(step7_predictions demos/step7_predictions.cpp)
 
 # Register every TEST(...) with ctest
 enable_testing()

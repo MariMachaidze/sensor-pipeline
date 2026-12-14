@@ -1,0 +1,16 @@
+time_ms,sensor,value
+0,lidar_temp,41.5
+1000,lidar_temp,41.9
+2000,lidar_temp,42.6
+3000,lidar_temp,44.1
+4000,lidar_temp,47.8
+5000,lidar_temp,52.3
+0,imu_temp,35.0
+1000,imu_temp,35.1
+2000,imu_temp,35.1
+3000,imu_temp,35.3
+4000,imu_temp,35.2
+5000,imu_temp,35.4
+0,battery_volts,25.2
+2500,battery_volts,24.9
+5000,battery_volts,24.5
