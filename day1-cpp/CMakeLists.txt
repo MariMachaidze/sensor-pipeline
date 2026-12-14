@@ -64,6 +64,10 @@ add_executable(step7_predictions demos/step7_predictions.cpp)
 add_executable(copy_counter demos/copy_counter.cpp)
 target_include_directories(copy_counter PRIVATE include)
 
+# Step 9: copy vs move benchmark (run the Release build for real numbers)
+add_executable(pipeline_benchmark app/pipeline_benchmark.cpp)
+target_include_directories(pipeline_benchmark PRIVATE include)
+
 # Register every TEST(...) with ctest
 enable_testing()
 include(GoogleTest)
