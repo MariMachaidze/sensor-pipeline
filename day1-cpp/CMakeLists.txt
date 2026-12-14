@@ -35,7 +35,8 @@ target_link_libraries(mission PRIVATE mission_core)
 
 # Target 3: the tests, now using GoogleTest (gtest_main supplies main())
 add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp
-  tests/test_unique_ptr.cpp tests/test_ownership.cpp tests/test_sensor_log.cpp)
+  tests/test_unique_ptr.cpp tests/test_ownership.cpp tests/test_sensor_log.cpp
+  tests/test_image_frame.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
@@ -58,6 +59,10 @@ target_include_directories(fixed_demo PRIVATE include)
 add_executable(sensor_stats app/sensor_stats.cpp)
 target_link_libraries(sensor_stats PRIVATE robot_core)
 add_executable(step7_predictions demos/step7_predictions.cpp)
+
+# Step 8: count copies and moves of a 4 MB frame
+add_executable(copy_counter demos/copy_counter.cpp)
+target_include_directories(copy_counter PRIVATE include)
 
 # Register every TEST(...) with ctest
 enable_testing()
