@@ -1,0 +1,11 @@
+# Day 2 step 1, BEFORE: one stage. The compiler and all build files ship with the program.
+FROM ubuntu:24.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    g++ cmake ninja-build ca-certificates
+
+WORKDIR /src
+COPY . .
+RUN cmake --preset release && cmake --build --preset release --target sensor_stats
+
+CMD ["./build/release/sensor_stats", "data/sample_readings.csv", "lidar_temp", "0", "5000"]

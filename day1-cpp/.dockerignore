@@ -1,0 +1,3 @@
+# Not sent to Docker. build/ holds Mac programs, which can't run on Linux.
+build/
+missions.json

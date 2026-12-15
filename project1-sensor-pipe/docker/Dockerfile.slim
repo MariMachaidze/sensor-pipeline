@@ -1,0 +1,21 @@
+# Day 2 step 1, AFTER: two stages. Build in one, ship only the result in the other.
+
+# Stage 1, "build": has the compiler. Thrown away at the end.
+FROM ubuntu:24.04 AS build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    g++ cmake ninja-build ca-certificates
+
+WORKDIR /src
+COPY . .
+RUN cmake --preset release && cmake --build --preset release --target sensor_stats
+
+# Stage 2: starts again from a clean Ubuntu. This is the image we ship.
+FROM ubuntu:24.04
+
+WORKDIR /app
+COPY --from=build /src/build/release/sensor_stats .
+COPY data/sample_readings.csv data/
+
+USER nobody
+CMD ["./sensor_stats", "data/sample_readings.csv", "lidar_temp", "0", "5000"]
