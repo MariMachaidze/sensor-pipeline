@@ -40,7 +40,7 @@ target_link_libraries(mission PRIVATE mission_core)
 # Target 3: the tests, now using GoogleTest (gtest_main supplies main())
 add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp
   tests/test_unique_ptr.cpp tests/test_ownership.cpp tests/test_sensor_log.cpp
-  tests/test_image_frame.cpp tests/test_sensor.cpp)
+  tests/test_image_frame.cpp tests/test_sensor.cpp tests/test_counter_race.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
@@ -75,6 +75,10 @@ target_include_directories(pipeline_benchmark PRIVATE include)
 # Step 10: sizes, virtual calls and slicing; and a missing virtual destructor
 add_executable(step10_demo demos/step10_demo.cpp)
 add_executable(no_virtual_dtor_demo demos/no_virtual_dtor_demo.cpp)
+
+# Step 11: data race lab (broken vs mutex vs atomic counter); run it under the tsan preset too
+add_executable(race_lab app/race_lab.cpp)
+target_include_directories(race_lab PRIVATE include)
 
 # Register every TEST(...) with ctest
 enable_testing()
