@@ -17,8 +17,12 @@ FetchContent_Declare(json
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(json)
 
+# Turn on the compiler's warnings for OUR code (added after the downloads, so it doesn't apply to them).
+# -Wall and -Wextra catch many real bugs, e.g. a missing virtual destructor (step 10).
+add_compile_options(-Wall -Wextra)
+
 # Target 1: the library (shared code, no main)
-add_library(robot_core src/speed.cpp src/serial_port.cpp src/sensor_log.cpp)
+add_library(robot_core src/speed.cpp src/serial_port.cpp src/sensor_log.cpp src/sensor.cpp)
 target_include_directories(robot_core PUBLIC include)
 
 # Target 2: the program
@@ -36,7 +40,7 @@ target_link_libraries(mission PRIVATE mission_core)
 # Target 3: the tests, now using GoogleTest (gtest_main supplies main())
 add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp
   tests/test_unique_ptr.cpp tests/test_ownership.cpp tests/test_sensor_log.cpp
-  tests/test_image_frame.cpp)
+  tests/test_image_frame.cpp tests/test_sensor.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
@@ -67,6 +71,10 @@ target_include_directories(copy_counter PRIVATE include)
 # Step 9: copy vs move benchmark (run the Release build for real numbers)
 add_executable(pipeline_benchmark app/pipeline_benchmark.cpp)
 target_include_directories(pipeline_benchmark PRIVATE include)
+
+# Step 10: sizes, virtual calls and slicing; and a missing virtual destructor
+add_executable(step10_demo demos/step10_demo.cpp)
+add_executable(no_virtual_dtor_demo demos/no_virtual_dtor_demo.cpp)
 
 # Register every TEST(...) with ctest
 enable_testing()
