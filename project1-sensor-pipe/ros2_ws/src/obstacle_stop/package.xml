@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>obstacle_stop</name>
+  <version>0.1.0</version>
+  <description>Day 2 step 5: find obstacles in a LiDAR point cloud and stop the motor</description>
+  <maintainer email="todo@example.com">todo</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>robot_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <exec_depend>launch_ros</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
