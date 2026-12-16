@@ -41,7 +41,7 @@ target_link_libraries(mission PRIVATE mission_core)
 add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp
   tests/test_unique_ptr.cpp tests/test_ownership.cpp tests/test_sensor_log.cpp
   tests/test_image_frame.cpp tests/test_sensor.cpp tests/test_counter_race.cpp
-  tests/test_two_locks.cpp)
+  tests/test_two_locks.cpp tests/test_scan_box.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
@@ -84,6 +84,13 @@ target_include_directories(race_lab PRIVATE include)
 # Step 12: deadlock (opposite lock order) and the two fixes
 add_executable(deadlock_demo app/deadlock_demo.cpp)
 target_include_directories(deadlock_demo PRIVATE include)
+
+# Step 13: waiting for data (busy waiting vs condition_variable)
+add_executable(wait_demo app/wait_demo.cpp)
+target_include_directories(wait_demo PRIVATE include)
+# Step 13, part 2: stopping a sleeping thread (jthread + stop_token)
+add_executable(stop_demo app/stop_demo.cpp)
+target_include_directories(stop_demo PRIVATE include)
 
 # Register every TEST(...) with ctest
 enable_testing()
