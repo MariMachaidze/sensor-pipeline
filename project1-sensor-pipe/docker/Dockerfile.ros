@@ -1,0 +1,9 @@
+# Day 2 step 3: ROS 2 Jazzy + build tools. Our code is NOT copied in; we mount the folder instead.
+FROM ros:jazzy-ros-base
+
+# "source" makes the ros2 command and our own packages available. Do it in every new terminal.
+RUN echo 'source /opt/ros/jazzy/setup.bash' >> /etc/bash.bashrc && \
+    echo 'if [ -f /ws/install/setup.bash ]; then source /ws/install/setup.bash; fi' >> /etc/bash.bashrc
+
+WORKDIR /ws
+CMD ["bash"]
