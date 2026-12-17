@@ -21,9 +21,12 @@ public:
                    static_cast<float>(declare_parameter("go_distance", 2.3)),
                    static_cast<int>(declare_parameter("scans_needed", 2))) {
         alert_pub_ = create_publisher<ObstacleAlert>("obstacle_alert", 10);
-        // SensorDataQoS: prefer new data over complete data (more in step 7).
+        // Reliable: ask again for lost pieces. A scan is 1.5 MB, sent in many pieces, and with
+        // "best effort" one lost piece loses the whole scan (more in step 7).
+        rclcpp::QoS qos(5);
+        if (!declare_parameter("reliable", true)) qos.best_effort();
         cloud_sub_ = create_subscription<PointCloud2>(
-            "points", rclcpp::SensorDataQoS(), [this](const PointCloud2& cloud) { on_cloud(cloud); });
+            "points", qos, [this](const PointCloud2& cloud) { on_cloud(cloud); });
     }
 
 private:

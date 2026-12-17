@@ -4,3 +4,4 @@ missions.json
 install/
 log/
 project1-sensor-pipe/data/
+project1-sensor-pipe/ros2_ws/*.csv
