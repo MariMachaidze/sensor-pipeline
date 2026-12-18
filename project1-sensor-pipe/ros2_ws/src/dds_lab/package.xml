@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>dds_lab</name>
+  <version>0.1.0</version>
+  <description>Day 2 step 8: how long it takes to discover the talker</description>
+  <maintainer email="todo@example.com">todo</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>rmw</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
