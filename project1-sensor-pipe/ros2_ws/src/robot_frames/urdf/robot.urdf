@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- Day 2 step 9: a simple body for the NVIDIA r2b robot.
+     The sensor positions are the real ones from the recording's /tf_static; the body size is a guess.
+     The frame names (PandarXT-32_0, D455_1) are the ones the recorded data uses. -->
+<robot name="r2b_robot">
+
+  <!-- The robot's center, on the ground. x = forward, y = left, z = up. -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="-0.05 0 0.2"/>
+      <geometry><box size="0.7 0.5 0.3"/></geometry>
+    </visual>
+  </link>
+
+  <!-- The LiDAR: on top, 0.49 m up. -->
+  <link name="PandarXT-32_0">
+    <visual><geometry><cylinder radius="0.05" length="0.07"/></geometry></visual>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="PandarXT-32_0"/>
+    <origin xyz="0 0 0.49337" rpy="-0.00251 -0.01295 -0.01002"/>
+  </joint>
+
+  <!-- The camera (an Intel RealSense D455): at the front. Camera rule: z = forward, x = right, y = down.
+       That's why it's turned by about -90 degrees twice. -->
+  <link name="D455_1">
+    <visual><geometry><box size="0.124 0.026 0.029"/></geometry></visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="D455_1"/>
+    <origin xyz="0.33247 0.08261 0.32661" rpy="-1.54923 -0.00145 -1.57308"/>
+  </joint>
+
+</robot>
