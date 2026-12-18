@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>qos_lab</name>
+  <version>0.1.0</version>
+  <description>Day 2 step 7: reliable vs best effort on a network that loses packets</description>
+  <maintainer email="todo@example.com">todo</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>robot_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

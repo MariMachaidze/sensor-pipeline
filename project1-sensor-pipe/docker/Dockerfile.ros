@@ -5,5 +5,9 @@ FROM ros:jazzy-ros-base
 RUN echo 'source /opt/ros/jazzy/setup.bash' >> /etc/bash.bashrc && \
     echo 'if [ -f /ws/install/setup.bash ]; then source /ws/install/setup.bash; fi' >> /etc/bash.bashrc
 
+# Step 7: "tc" (from iproute2) can make the network lose packets on purpose.
+RUN apt-get update && apt-get install -y --no-install-recommends iproute2 && \
+    rm -rf /var/lib/apt/lists/*
+
 WORKDIR /ws
 CMD ["bash"]
