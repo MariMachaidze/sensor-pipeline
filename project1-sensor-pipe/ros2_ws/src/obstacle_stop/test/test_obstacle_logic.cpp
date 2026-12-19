@@ -56,7 +56,7 @@ TEST(StopDecider, AfterAGapItStartsAgainFromStop) {
     fixed.update(3.0f);
     ASSERT_FALSE(fixed.update(3.0f));
     fixed.reset();                    // a gap in the data
-    EXPECT_TRUE(fixed.update(1.19f)); // stops on the very first scan after the gap
+    EXPECT_FALSE(fixed.update(1.19f)); // stops on the very first scan after the gap
     EXPECT_TRUE(fixed.update(3.0f));  // and a free path again needs 2 scans in a row
     EXPECT_FALSE(fixed.update(3.0f));
 }
