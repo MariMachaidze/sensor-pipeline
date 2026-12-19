@@ -1,0 +1,13 @@
+# Day 3: ROS 2 Jazzy + the parts of OpenCV we need (read video files, change and save pictures).
+# Our code is NOT copied in; we mount the workspace folder, like on Day 2.
+FROM ros:jazzy-ros-base
+
+# Only 4 OpenCV parts, not all of OpenCV: libopencv-dev would add 113 packages, incl. the Qt window toolkit.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libopencv-core-dev libopencv-imgproc-dev libopencv-imgcodecs-dev libopencv-videoio-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN echo 'source /opt/ros/jazzy/setup.bash' >> /etc/bash.bashrc && \
+    echo 'if [ -f /ws/install/setup.bash ]; then source /ws/install/setup.bash; fi' >> /etc/bash.bashrc
+WORKDIR /ws
+CMD ["bash"]

@@ -1,0 +1,5 @@
+<library path="extra_cameras">
+  <class type="extra_cameras::ColourBarsCamera" base_class_type="camera_hal::Camera">
+    <description>TV colour bars, to check the colour order.</description>
+  </class>
+</library>

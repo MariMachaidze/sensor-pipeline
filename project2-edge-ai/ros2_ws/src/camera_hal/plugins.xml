@@ -1,0 +1,16 @@
+<!-- Day 3 step 2: the list pluginlib reads. "Library camera_hal_plugins holds these 4 cameras,
+     and each one is a kind of camera_hal::Camera." The node finds a camera by its type name. -->
+<library path="camera_hal_plugins">
+  <class type="camera_hal::SimCamera" base_class_type="camera_hal::Camera">
+    <description>Made-up moving picture. No hardware, no files.</description>
+  </class>
+  <class type="camera_hal::VideoFileCamera" base_class_type="camera_hal::Camera">
+    <description>Plays a video file (parameter: path).</description>
+  </class>
+  <class type="camera_hal::RecordedCamera" base_class_type="camera_hal::Camera">
+    <description>Replays one camera from a robot recording (parameters: path, topic).</description>
+  </class>
+  <class type="camera_hal::MockCamera" base_class_type="camera_hal::Camera">
+    <description>For tests: every byte = the picture's number; can act unplugged.</description>
+  </class>
+</library>

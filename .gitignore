@@ -13,3 +13,5 @@ __pycache__/
 
 # Day 3 step 1: model files (made again by export_onnx.py; ultralytics weights are AGPL-3.0)
 project2-edge-ai/models/
+# Day 3 step 2: the video made from the r2b recording (make_video.py makes it again)
+project2-edge-ai/data/
