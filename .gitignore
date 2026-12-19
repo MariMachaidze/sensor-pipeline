@@ -6,3 +6,7 @@ log/
 project1-sensor-pipe/data/
 project1-sensor-pipe/ros2_ws/*.csv
 project1-sensor-pipe/ros2_ws/frames*
+
+# Python (step 13): files Python and pytest create by themselves
+__pycache__/
+.pytest_cache/
