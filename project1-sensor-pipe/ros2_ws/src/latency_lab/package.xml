@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>latency_lab</name>
+  <version>0.1.0</version>
+  <description>Day 2 step 10: message delay with separate programs vs one program (composition, zero-copy)</description>
+  <maintainer email="todo@example.com">todo</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>robot_msgs</depend>
+  <exec_depend>launch_ros</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

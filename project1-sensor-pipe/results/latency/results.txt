@@ -1,0 +1,15 @@
+RESULT processes     1024 bytes  got 100/100  average    412.5 us  median    393.5 us  worst   1093.9 us
+RESULT together      1024 bytes  got 100/100  average    157.6 us  median    134.7 us  worst    569.1 us
+RESULT zerocopy      1024 bytes  got 100/100  average     17.9 us  median     14.2 us  worst     89.3 us
+RESULT processes    65536 bytes  got 100/100  average    627.6 us  median    565.5 us  worst   2883.9 us
+RESULT together     65536 bytes  got 100/100  average    249.6 us  median    210.2 us  worst   1546.9 us
+RESULT zerocopy     65536 bytes  got 100/100  average     33.3 us  median     28.8 us  worst    176.4 us
+RESULT processes   262144 bytes  got 100/100  average    894.0 us  median    876.8 us  worst   2299.0 us
+RESULT together    262144 bytes  got 100/100  average    402.5 us  median    401.8 us  worst    762.1 us
+RESULT zerocopy    262144 bytes  got 100/100  average     32.2 us  median     30.8 us  worst    165.6 us
+RESULT processes  1048576 bytes  got 100/100  average   6665.3 us  median   2038.9 us  worst  28534.8 us
+RESULT together   1048576 bytes  got 100/100  average    824.9 us  median    767.3 us  worst   2852.5 us
+RESULT zerocopy   1048576 bytes  got 100/100  average     42.7 us  median     29.3 us  worst    975.7 us
+RESULT processes  4194304 bytes  got 100/100  average   6763.2 us  median   5677.4 us  worst  24728.4 us
+RESULT together   4194304 bytes  got 100/100  average   2858.4 us  median   2764.9 us  worst   6080.8 us
+RESULT zerocopy   4194304 bytes  got 100/100  average     31.6 us  median     25.7 us  worst    135.7 us
