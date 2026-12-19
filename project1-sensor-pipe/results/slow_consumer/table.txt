@@ -1,0 +1,5 @@
+best effort, keep last 1   handled 181/500  dropped 319  age average      5 ms  worst     24 ms  sending took 5.0 s (planned 5.0 s)
+best effort, keep last 10  handled 192/500  dropped 308  age average     98 ms  worst    257 ms  sending took 5.0 s (planned 5.0 s)
+reliable, keep last 10     handled 186/500  dropped 314  age average     99 ms  worst    281 ms  sending took 5.0 s (planned 5.0 s)
+reliable, keep last 100    handled 281/500  dropped 219  age average   1223 ms  worst   2827 ms  sending took 5.0 s (planned 5.0 s)
+reliable, keep all         handled 500/500  dropped   0  age average   4505 ms  worst   9162 ms  sending took 5.0 s (planned 5.0 s)
