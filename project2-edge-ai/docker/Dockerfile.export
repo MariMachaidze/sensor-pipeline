@@ -1,5 +1,7 @@
 # Day 3 step 1: a throw-away toolbox to turn the YOLO model into an ONNX file and check it.
 # PyTorch is needed ONLY here, for the export. The robot later needs only onnxruntime (step 4).
+# Tested on 2026-12-19 with: torch 2.16.0, ultralytics 8.4.250, onnx 1.24.0, onnxruntime 1.32.0,
+# rosbags 0.11.11, numpy 2.5.5, opencv-python-headless 5.1.0.95 (image: 1.78 GB, arm64).
 FROM python:3.12-slim
 
 # CPU-only PyTorch. On amd64 the normal download also pulls ~2 GB of NVIDIA GPU libraries we can't use.
