@@ -12,13 +12,16 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(robot_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(visualization_msgs REQUIRED)
 
 add_executable(detector src/detector.cpp)
 target_include_directories(detector PRIVATE include)
-target_link_libraries(detector PRIVATE rclcpp::rclcpp ${sensor_msgs_TARGETS} ${robot_msgs_TARGETS})
+target_link_libraries(detector PRIVATE rclcpp::rclcpp ${sensor_msgs_TARGETS} ${robot_msgs_TARGETS}
+  ${std_msgs_TARGETS} ${visualization_msgs_TARGETS})
 
 add_executable(motor src/motor.cpp)
-target_link_libraries(motor PRIVATE rclcpp::rclcpp ${robot_msgs_TARGETS})
+target_link_libraries(motor PRIVATE rclcpp::rclcpp ${robot_msgs_TARGETS} ${std_msgs_TARGETS})
 
 install(TARGETS detector motor DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})

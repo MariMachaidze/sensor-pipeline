@@ -46,6 +46,14 @@ public:
         return stopped_;
     }
 
+    // After a gap in the data we know nothing about the path anymore: start again from STOP
+    // (fail-safe). Found in step 14: after a replay gap the old "GO" let the robot drive for
+    // one scan with people 1.19 m away.
+    void reset() {
+        stopped_ = true;
+        in_a_row_ = 0;
+    }
+
 private:
     float stop_distance_;
     float go_distance_;

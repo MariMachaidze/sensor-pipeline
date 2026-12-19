@@ -43,3 +43,20 @@ TEST(StopDecider, DoesNotFlickerAroundTheStopDistance) {
     d.update(2.4f);
     EXPECT_FALSE(d.update(2.4f));
 }
+
+// Step 14 finding: the replay's gap, then people 1.19 m away. Without a reset, the old "GO"
+// survives one scan (it needs 2 in a row to change its mind). After reset() it stops at once.
+TEST(StopDecider, AfterAGapItStartsAgainFromStop) {
+    StopDecider d(2.0f, 2.3f, 2);
+    d.update(3.0f);
+    ASSERT_FALSE(d.update(3.0f));     // path free: GO
+    EXPECT_FALSE(d.update(1.19f));    // the old problem: one close scan is not enough to stop
+
+    StopDecider fixed(2.0f, 2.3f, 2);
+    fixed.update(3.0f);
+    ASSERT_FALSE(fixed.update(3.0f));
+    fixed.reset();                    // a gap in the data
+    EXPECT_TRUE(fixed.update(1.19f)); // stops on the very first scan after the gap
+    EXPECT_TRUE(fixed.update(3.0f));  // and a free path again needs 2 scans in a row
+    EXPECT_FALSE(fixed.update(3.0f));
+}

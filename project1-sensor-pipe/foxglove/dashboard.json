@@ -1,0 +1,55 @@
+{
+  "configById": {
+    "3D!lidar": {
+      "followTf": "base_link",
+      "followMode": "follow-pose",
+      "cameraState": {"perspective": true, "distance": 14, "phi": 55, "thetaOffset": 160,
+                      "targetOffset": [2, 0, 0], "target": [0, 0, 0], "targetOrientation": [0, 0, 0, 1],
+                      "fovy": 45, "near": 0.5, "far": 5000},
+      "scene": {},
+      "transforms": {},
+      "topics": {
+        "/pandar_xt_32_0_lidar": {"visible": true, "colorField": "z", "colorMode": "colormap",
+                                  "colorMap": "turbo", "pointSize": 2},
+        "/detector/zone": {"visible": true}
+      },
+      "layers": {}
+    },
+    "Image!camera": {"cameraTopic": "/d455_1_rgb_image", "imageMode": {"imageTopic": "/d455_1_rgb_image"}},
+    "Indicator!stop": {
+      "path": "/obstacle_alert.stop",
+      "style": "background",
+      "fallbackColor": "#2e9e44",
+      "fallbackLabel": "GO",
+      "rules": [{"operator": "=", "rawValue": "true", "color": "#d62728", "label": "STOP"}]
+    },
+    "RawMessages!motor": {"topicPath": "/motor/state", "diffEnabled": false, "diffMethod": "custom",
+                          "diffTopicPath": "", "showFullMessageForDiff": false},
+    "Plot!distance": {
+      "paths": [{"value": "/obstacle_alert.distance", "enabled": true, "timestampMethod": "receiveTime",
+                 "label": "nearest obstacle in the path (m)"}],
+      "showLegend": true, "legendDisplay": "floating", "showXAxisLabels": true, "showYAxisLabels": true,
+      "isSynced": false, "xAxisVal": "timestamp", "followingViewWidth": 20, "minYValue": 0
+    },
+    "Plot!latency": {
+      "paths": [{"value": "/detector/processing_ms.data", "enabled": true, "timestampMethod": "receiveTime",
+                 "label": "detector time per scan (ms)"}],
+      "showLegend": true, "legendDisplay": "floating", "showXAxisLabels": true, "showYAxisLabels": true,
+      "isSynced": false, "xAxisVal": "timestamp", "followingViewWidth": 20, "minYValue": 0
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {"speed": 1},
+  "layout": {
+    "direction": "row",
+    "first": {"direction": "column", "first": "3D!lidar", "second": "Image!camera", "splitPercentage": 60},
+    "second": {
+      "direction": "column",
+      "first": {"direction": "row", "first": "Indicator!stop", "second": "RawMessages!motor", "splitPercentage": 40},
+      "second": {"direction": "column", "first": "Plot!distance", "second": "Plot!latency"},
+      "splitPercentage": 25
+    },
+    "splitPercentage": 62
+  }
+}

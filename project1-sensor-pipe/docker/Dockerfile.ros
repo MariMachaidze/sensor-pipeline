@@ -7,8 +7,9 @@ RUN echo 'source /opt/ros/jazzy/setup.bash' >> /etc/bash.bashrc && \
 
 # Step 7: "tc" (from iproute2) can make the network lose packets on purpose.
 # Step 8: tcpdump shows the network traffic; Cyclone DDS is a second DDS to compare with Fast DDS.
+# Step 14: foxglove_bridge streams our topics to the Foxglove app on the Mac (a WebSocket, port 8765).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        iproute2 tcpdump ros-jazzy-rmw-cyclonedds-cpp && \
+        iproute2 tcpdump ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-foxglove-bridge && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /ws
