@@ -1,0 +1,26 @@
+[INFO] [1797705920.091510720] [rosbag2_storage]: Opened database '/data/r2b_hallway/r2b_hallway_0.db3' for READ_ONLY.
+[INFO] [1797705920.091726469] [camera]: camera_hal::RecordedCamera -> recording /data/r2b_hallway / hawk_0_left_rgb_image, 150 pictures
+[INFO] [1797705921.101154207] [camera]: last second: 29 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705922.101667604] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705923.100962505] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705924.101707484] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705925.101682467] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705925.142278769] [rosbag2_storage]: Opened database '/data/r2b_hallway/r2b_hallway_0.db3' for READ_ONLY.
+[INFO] [1797705926.101702240] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705927.101184766] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705928.101663913] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705929.102755141] [camera]: last second: 30 pictures sent (1920x1200 rgb8), 0 without a picture
+[INFO] [1797705929.572080459] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+
+>>> [rcutils|error_handling.c:108] rcutils_set_error_state()
+This error state is being overwritten:
+
+  'Handle's typesupport identifier (rosidl_typesupport_cpp) is not supported by this library, at ./src/type_support_dispatch.hpp:114'
+
+with this new error message:
+
+  'publisher's context is invalid, at ./src/rcl/publisher.c:423'
+
+rcutils_reset_error() should be called after error handling to avoid this.
+<<<
+SENT 284 pictures in total

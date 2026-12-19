@@ -2,6 +2,7 @@
 // This program never mentions SimCamera, VideoFileCamera... and does not link their code:
 // pluginlib finds and loads the right library (.so file) when the node starts.
 #include <chrono>
+#include <cstdio>
 #include <exception>
 #include <memory>
 #include <string>
@@ -29,6 +30,9 @@ public:
         settings.loop = declare_parameter<bool>("loop", true);
         const double rate_hz = declare_parameter<double>("rate_hz", 30.0);
         save_to_ = declare_parameter<std::string>("save_picture", "");   // for us: save picture #10 as a JPEG
+        // Step 3: start only when someone listens, so pictures sent before the two sides found
+        // each other (discovery) don't count as "lost on the way".
+        wait_for_listener_ = declare_parameter<bool>("wait_for_listener", false);
 
         try {
             camera_ = loader_.createUniqueInstance(type);   // look up the name, load its .so, make one
@@ -47,8 +51,11 @@ public:
         report_ = create_wall_timer(std::chrono::seconds(1), [this] { report(); });
     }
 
+    int total_sent() const { return total_; }
+
 private:
     void send_picture() {
+        if (wait_for_listener_ && publisher_->get_subscription_count() == 0) return;
         camera_hal::Frame frame;
         if (!camera_->grab(frame)) {
             ++missed_;
@@ -93,6 +100,7 @@ private:
     rclcpp::TimerBase::SharedPtr report_;
     std::string save_to_;
     std::string last_size_ = "none yet";
+    bool wait_for_listener_ = false;
     int total_ = 0;
     int sent_ = 0;
     int missed_ = 0;
@@ -101,7 +109,9 @@ private:
 int main(int argc, char** argv) {
     rclcpp::init(argc, argv);
     try {
-        rclcpp::spin(std::make_shared<CameraNode>());
+        auto node = std::make_shared<CameraNode>();
+        rclcpp::spin(node);                                   // until Ctrl+C
+        std::printf("SENT %d pictures in total\n", node->total_sent());
     } catch (const std::exception& e) {
         RCLCPP_FATAL(rclcpp::get_logger("camera"), "%s", e.what());
         rclcpp::shutdown();

@@ -1,0 +1,17 @@
+BEFORE Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors
+BEFORE Udp: 319013 0 138272 456844 138272 0 0 549 0
+[INFO] [1797705920.458595473] [picture_counter]: last second: 6 pictures arrived
+[INFO] [1797705921.458408956] [picture_counter]: last second: 30 pictures arrived
+[INFO] [1797705922.458635895] [picture_counter]: last second: 30 pictures arrived
+[INFO] [1797705923.457866881] [picture_counter]: last second: 30 pictures arrived
+[INFO] [1797705924.458369319] [picture_counter]: last second: 30 pictures arrived
+[INFO] [1797705925.457679762] [picture_counter]: last second: 30 pictures arrived
+[INFO] [1797705926.457091997] [picture_counter]: last second: 29 pictures arrived
+[INFO] [1797705927.458645265] [picture_counter]: last second: 30 pictures arrived
+[INFO] [1797705928.458636997] [picture_counter]: last second: 28 pictures arrived
+[INFO] [1797705929.458383647] [picture_counter]: last second: 30 pictures arrived
+[INFO] [1797705930.462057133] [picture_counter]: last second: 3 pictures arrived
+[INFO] [1797705932.366585660] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+RESULT received 276 pictures (0 broken) | age average 2.4 ms, p50 2.3 ms, worst 4.2 ms
+AFTER Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors
+AFTER Udp: 319192 0 138272 456987 138272 0 0 549 0

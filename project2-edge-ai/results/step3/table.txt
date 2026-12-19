@@ -1,0 +1,5 @@
+setup                       sent  received    lost age avg ms   worst ms   room full
+0. own networks              281       141     50%        4.7        8.0        4607
+1. own networks + buffers    279       278      0%        4.9       15.7           0
+2. shared network            292        78     73%        4.0        8.4       36032
+3. shared net + memory       284       276      3%        2.4        4.2           0
