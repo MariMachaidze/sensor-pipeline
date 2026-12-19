@@ -1,0 +1,66 @@
+# Day 2 step 15: CI. On every push and pull request, GitHub builds everything and runs every test
+# under AddressSanitizer. Only if ALL tests pass, and only on main, it publishes the slim robot image.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  day1-tests:
+    name: Day 1 C++ tests (ASan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja (the build tool our CMake presets use)
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Build and test with AddressSanitizer
+        working-directory: day1-cpp
+        run: |
+          cmake --preset asan
+          cmake --build --preset asan
+          ctest --preset asan --output-on-failure
+
+  ros2-tests:
+    name: ROS 2 packages + Python tool (ASan)
+    runs-on: ubuntu-24.04
+    container:
+      image: ros:jazzy-ros-base        # the same ROS the robot uses
+      options: --cap-add SYS_PTRACE    # the leak checker needs to pause the program to look at it
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test with AddressSanitizer
+        run: bash project1-sensor-pipe/scripts/ci_test.sh
+        env:
+          JOBS: 4                      # GitHub's machine has 4 cores and 16 GB
+
+  publish-image:
+    name: Publish the slim image (amd64 + arm64)
+    needs: [day1-tests, ros2-tests]    # the gate: a single red test = nothing gets published
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write                  # may write to GitHub's image storage (ghcr.io)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3     # emulation, so this x86 machine can build arm64 too (step 2)
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}  # a temporary password GitHub creates for this run
+      - name: Image name (must be lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/sensor-stats" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v6
+        with:
+          context: day1-cpp
+          file: project1-sensor-pipe/docker/Dockerfile.slim
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha                # reuse layers from the last run (step 1: the cache)
+          cache-to: type=gha,mode=max

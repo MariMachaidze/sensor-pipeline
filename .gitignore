@@ -10,3 +10,6 @@ project1-sensor-pipe/ros2_ws/frames*
 # Python (step 13): files Python and pytest create by themselves
 __pycache__/
 .pytest_cache/
+
+# Day 3 step 1: model files (made again by export_onnx.py; ultralytics weights are AGPL-3.0)
+project2-edge-ai/models/

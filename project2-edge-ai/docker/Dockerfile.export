@@ -1,0 +1,18 @@
+# Day 3 step 1: a throw-away toolbox to turn the YOLO model into an ONNX file and check it.
+# PyTorch is needed ONLY here, for the export. The robot later needs only onnxruntime (step 4).
+FROM python:3.12-slim
+
+# CPU-only PyTorch. On amd64 the normal download also pulls ~2 GB of NVIDIA GPU libraries we can't use.
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# ultralytics = the company's YOLO library (export + its own reference pipeline for the tests),
+# onnx = read/check .onnx files, onnxruntime = run them, rosbags = read r2b recordings without ROS.
+# ultralytics pulls the desktop OpenCV, which needs screen libraries a container doesn't have:
+# swap it for the "headless" one (same cv2, no windows).
+RUN pip install --no-cache-dir ultralytics onnx onnxslim onnxruntime rosbags pytest \
+ && pip uninstall -y opencv-python \
+ && pip install --no-cache-dir --force-reinstall --no-deps opencv-python-headless
+
+# Never let ultralytics pip-install things by itself at run time: a missing package should fail loudly.
+ENV YOLO_AUTOINSTALL=false YOLO_CONFIG_DIR=/tmp/ultralytics
+WORKDIR /work
