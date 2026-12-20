@@ -15,6 +15,9 @@ RUN pip install --no-cache-dir ultralytics onnx onnxslim onnxruntime rosbags pyt
  && pip uninstall -y opencv-python \
  && pip install --no-cache-dir --force-reinstall --no-deps opencv-python-headless
 
+# Step 4: charts. Its own layer, so adding it did not rebuild the big layers above.
+RUN pip install --no-cache-dir matplotlib
+
 # Never let ultralytics pip-install things by itself at run time: a missing package should fail loudly.
 ENV YOLO_AUTOINSTALL=false YOLO_CONFIG_DIR=/tmp/ultralytics
 WORKDIR /work

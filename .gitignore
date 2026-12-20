@@ -15,3 +15,9 @@ __pycache__/
 project2-edge-ai/models/
 # Day 3 step 2: the video made from the r2b recording (make_video.py makes it again)
 project2-edge-ai/data/
+# Day 3 step 4: explanation aids made for learning (not part of the project)
+project2-edge-ai/results/step4/timeline.png
+project2-edge-ai/results/step4/waiting_room.html
+project2-edge-ai/tools/draw_timeline.py
+# Raw run logs: the results that matter are in table.txt / CSV files / charts
+project2-edge-ai/results/**/*.log
