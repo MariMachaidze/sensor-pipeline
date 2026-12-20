@@ -1,0 +1,6 @@
+run,label,sent,reached,thrown,checked,per_second,age_median_ms,age_p95_ms,cpu_usec,windows,paused_windows,memory_peak_bytes
+whole_mac,"whole Mac, INT8, 4 threads",347,347,0,347,30.1,17.5,21.4,28986418,0,0,144945152
+default,"2 CPUs, INT8, threads not set",350,348,290,58,4.8,224.9,304.3,25326848,139,124,172318720
+2_threads,"2 CPUs, INT8, 2 threads",352,352,1,351,29.9,24.4,27.4,19063270,134,0,151031808
+fp32,"2 CPUs, FP32, 2 threads",349,348,117,231,19.8,68.8,84.2,24191404,136,107,268795904
+cut,"cut: 2 -> 1 -> 0.5 -> 2 CPUs",1371,1370,302,1068,23.3,24.1,114.0,55263493,476,201,166092800

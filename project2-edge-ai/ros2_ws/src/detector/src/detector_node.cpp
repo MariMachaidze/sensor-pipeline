@@ -11,6 +11,9 @@
 //   preprocess, inference, postprocess   the three stages (yolo.cpp)
 //   publish      boxes -> ROS message -> sent
 // One line per picture goes to a CSV file (timing_csv) for the chart; a summary is printed at the end.
+//
+// Step 7: each line also records the container's CPU limit at that moment (cpu_limit_cpus), read
+// from the kernel, so a chart can show when the limit was cut while the node was running.
 #include <chrono>
 #include <cstdio>
 #include <exception>
@@ -42,6 +45,24 @@ double ms_since(Clock::time_point start) {
     return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
 }
 
+// Step 7: how many CPUs' worth of time this container may use. 0 = no limit.
+// docker run --cpus=2 makes the kernel write "200000 100000" here: 200 ms of CPU time
+// every 100 ms (across all cores), so 2 CPUs. Without a limit it says "max 100000".
+double cpu_limit() {
+    std::ifstream file("/sys/fs/cgroup/cpu.max");
+    std::string quota;
+    double period = 0;
+    if (!(file >> quota >> period) || quota == "max" || period <= 0) return 0;
+    return std::stod(quota) / period;
+}
+
+std::string limit_text(double cpus) {   // "2 CPUs", "0.5 CPUs" or "none"
+    if (cpus <= 0) return "none";
+    char text[32];
+    std::snprintf(text, sizeof text, "%g CPUs", cpus);
+    return text;
+}
+
 // One picture on its way from the ROS callback to the worker.
 struct Frame {
     std::unique_ptr<Image> msg;   // the 6.9 MB message: only this pointer (8 bytes) moves, never the pixels
@@ -55,6 +76,7 @@ struct Row {   // one picture = one line of the CSV file
     double at_s;   // seconds since the first picture
     double travel, queue, preprocess, inference, postprocess, publish;
     std::size_t found;
+    double cpu_limit;   // step 7: the container's CPU limit when this picture was checked (0 = none)
     double total() const { return travel + queue + preprocess + inference + postprocess + publish; }
 };
 
@@ -82,6 +104,11 @@ public:
         yolo_->detect(grey, true, second);
         RCLCPP_INFO(get_logger(), "model loaded in %.0f ms | warm-up: first run %.0f ms, second run %.0f ms",
                     load_ms, first.inference, second.inference);
+        // Step 7: what the program SEES (cores) is not what it may USE (the limit).
+        const double limit = cpu_limit();
+        RCLCPP_INFO(get_logger(), "model threads: %d (0 = ONNX Runtime picks one per core it sees) | "
+                    "cores seen: %u | CPU limit: %s", threads, std::thread::hardware_concurrency(),
+                    limit_text(limit).c_str());
 
         // 3. Step 5: our queue and the worker thread that empties it.
         if (seats > 0) {
@@ -128,11 +155,13 @@ public:
 
         if (csv_path_.empty()) return;
         std::ofstream csv(csv_path_);
-        csv << "picture,at_s,travel_ms,queue_ms,preprocess_ms,inference_ms,postprocess_ms,publish_ms,found\n";
+        csv << "picture,at_s,travel_ms,queue_ms,preprocess_ms,inference_ms,postprocess_ms,publish_ms,found,"
+               "cpu_limit_cpus\n";
         for (std::size_t i = 0; i < rows_.size(); ++i) {
             const Row& r = rows_[i];
             csv << i + 1 << ',' << r.at_s << ',' << r.travel << ',' << r.queue << ',' << r.preprocess << ','
-                << r.inference << ',' << r.postprocess << ',' << r.publish << ',' << r.found << '\n';
+                << r.inference << ',' << r.postprocess << ',' << r.publish << ',' << r.found << ','
+                << r.cpu_limit << '\n';   // 0 = no limit
         }
         std::printf("timing of every picture saved to %s\n", csv_path_.c_str());
     }
@@ -199,8 +228,9 @@ private:
             out->detections.push_back(std::move(box));
         }
         publisher_->publish(std::move(out));
+        const double publish_ms = ms_since(start);
         rows_.push_back({std::chrono::duration<double>(started - first_).count(), travel, queued, t.preprocess,
-                         t.inference, t.postprocess, ms_since(start), found.size()});
+                         t.inference, t.postprocess, publish_ms, found.size(), cpu_limit()});
 
         last_ = Clock::now();
         latest_.clear();
@@ -218,7 +248,8 @@ private:
             inference += rows_[i].inference;
         }
         RCLCPP_INFO(get_logger(), "last second: %zu pictures checked | average travel %.0f ms, queue %.0f ms, "
-                    "inference %.0f ms | latest: %s", n, travel / n, queue / n, inference / n,
+                    "inference %.0f ms | CPU limit %s | latest: %s", n, travel / n, queue / n, inference / n,
+                    limit_text(rows_.back().cpu_limit).c_str(),
                     latest_.empty() ? "nothing" : latest_.c_str());
         reported_ = rows_.size();
         last_report_ = last_;
