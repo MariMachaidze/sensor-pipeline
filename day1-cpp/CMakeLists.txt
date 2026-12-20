@@ -41,7 +41,8 @@ target_link_libraries(mission PRIVATE mission_core)
 add_executable(robot_tests tests/test_speed.cpp tests/test_mission.cpp tests/test_serial_port.cpp
   tests/test_unique_ptr.cpp tests/test_ownership.cpp tests/test_sensor_log.cpp
   tests/test_image_frame.cpp tests/test_sensor.cpp tests/test_counter_race.cpp
-  tests/test_two_locks.cpp tests/test_scan_box.cpp tests/test_bounded_queue.cpp)
+  tests/test_two_locks.cpp tests/test_scan_box.cpp tests/test_bounded_queue.cpp
+  tests/test_drop_oldest_queue.cpp)
 target_link_libraries(robot_tests PRIVATE robot_core mission_core GTest::gtest_main)
 
 # Target 4: a program with a planted memory bug, to see what ASan does
@@ -95,6 +96,10 @@ target_include_directories(stop_demo PRIVATE include)
 # Step 14: bounded queue (full, close, notify_one vs notify_all)
 add_executable(queue_demo app/queue_demo.cpp)
 target_include_directories(queue_demo PRIVATE include)
+
+# Step 15: drop-oldest queue (fast camera, slow detector: picture age and drops)
+add_executable(drop_demo app/drop_demo.cpp)
+target_include_directories(drop_demo PRIVATE include)
 
 # Register every TEST(...) with ctest
 enable_testing()
