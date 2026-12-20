@@ -1,0 +1,37 @@
+BAG /data/r2b_hallway | sqlite3, zstd per message | 1.35 GB on disk | 4.99 s | 2001 messages | read in 9.5 s
+  topic                         type        count bag info rate Hz count/dur size MB  MB/s recorded-stamp gaps: recorded sensor
+  /tf_static                    TFMessage       1        1       -         -    0.00     0              -              0      -
+  d455_1_depth_camera_info      CameraInfo    150      150   29.98     30.04    0.00     0          37 ms              1      0
+  d455_1_depth_image            Image         150      150   29.98     30.04    3.69   111          37 ms              1      0
+  d455_1_imu                    Imu           150      150   30.07     30.04    0.00     0         -21 ms              2      1
+  d455_1_left_ir_camera_info    CameraInfo    150      150   29.98     30.04    0.00     0          42 ms              1      1
+  d455_1_left_ir_image          Image         150      150   29.98     30.04    0.92    28          42 ms              1      1
+  d455_1_rgb_camera_info        CameraInfo    150      150   29.98     30.04    0.00     0          44 ms              2      1
+  d455_1_rgb_image              Image         150      150   29.98     30.04    2.76    83          44 ms              2      1
+  d455_1_right_ir_camera_info   CameraInfo    150      150   29.99     30.04    0.00     0          43 ms              1      1
+  d455_1_right_ir_image         Image         150      150   29.99     30.04    0.92    28          43 ms              1      1
+  hawk_0_left_rgb_camera_info   CameraInfo    150      150   30.04     30.04    0.00     0          57 ms             10      0
+  hawk_0_left_rgb_image         Image         150      150   30.04     30.04    6.91   209          57 ms             10      0
+  hawk_0_right_rgb_camera_info  CameraInfo    150      150   30.02     30.04    0.00     0          57 ms              6      0
+  hawk_0_right_rgb_image        Image         150      150   30.02     30.04    6.91   209          57 ms              6      0
+  pandar_xt_32_0_lidar          PointCloud2    50       50   10.20     10.01    1.46    15          25 ms              0      0
+  GAPS the sensor clock confirms (a message really missing): 7
+    d455_1_imu: 60 ms pause at 1.72 s (about 1 message(s) missing)
+    d455_1_left_ir_camera_info: 60 ms pause at 1.71 s (about 1 message(s) missing)
+    d455_1_left_ir_image: 60 ms pause at 1.71 s (about 1 message(s) missing)
+    d455_1_rgb_camera_info: 60 ms pause at 1.71 s (about 1 message(s) missing)
+    d455_1_rgb_image: 60 ms pause at 1.71 s (about 1 message(s) missing)
+    d455_1_right_ir_camera_info: 60 ms pause at 1.71 s (about 1 message(s) missing)
+    d455_1_right_ir_image: 60 ms pause at 1.71 s (about 1 message(s) missing)
+  CHECK counts match ros2 bag info: yes | rates within 1% of count / duration: all but 1 | all data together 679 MB/s
+    pandar_xt_32_0_lidar 10.20 vs 10.01 Hz: its messages span only 4.80 of the 4.99 s, and count / duration assumes the whole bag
+  FINGERPRINT 2c2e63d33b423021
+BAG data/step9/hallway_mcap | mcap, no rosbag2 compression | 3.39 GB on disk | 4.99 s | 2001 messages | read in 7.8 s
+  GAPS the sensor clock confirms (a message really missing): 7
+  CHECK counts match ros2 bag info: yes | rates within 1% of count / duration: all but 1 | all data together 679 MB/s
+  FINGERPRINT 2c2e63d33b423021
+BAG data/step9/hallway_mcap_zstd | mcap, no rosbag2 compression | 1.60 GB on disk | 4.99 s | 2001 messages | read in 6.1 s
+  GAPS the sensor clock confirms (a message really missing): 7
+  CHECK counts match ros2 bag info: yes | rates within 1% of count / duration: all but 1 | all data together 679 MB/s
+  FINGERPRINT 2c2e63d33b423021
+SAME MESSAGES, TIMES AND BYTES IN ALL 3 BAGS: yes

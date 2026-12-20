@@ -1,0 +1,19 @@
+REPLAY at 2x: the bag is 4.99 s, so it should take 2.50 s
+  topic                         arrived in bag rate Hz expected
+  /tf_static                          1      1       -        -
+  d455_1_depth_camera_info          150    150    60.6     60.1
+  d455_1_depth_image                150    150    60.6     60.1
+  d455_1_imu                        150    150    60.1     60.1
+  d455_1_left_ir_camera_info        150    150    60.6     60.1
+  d455_1_left_ir_image              150    150    60.6     60.1
+  d455_1_rgb_camera_info            150    150    60.5     60.1
+  d455_1_rgb_image                  150    150    60.6     60.1
+  d455_1_right_ir_camera_info       150    150    60.6     60.1
+  d455_1_right_ir_image             150    150    60.5     60.1
+  hawk_0_left_rgb_camera_info       150    150    60.9     60.1
+  hawk_0_left_rgb_image             150    150    60.8     60.1
+  hawk_0_right_rgb_camera_info      150    150    60.0     60.1
+  hawk_0_right_rgb_image            150    150    60.7     60.1
+  pandar_xt_32_0_lidar               50     50    20.4     20.0
+  RESULT 2001 of 2001 messages arrived | first to last 2.50 s (should be about 2.50)
+  PLAYER memory peak 858 MB | warnings: 0

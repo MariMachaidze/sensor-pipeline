@@ -1,0 +1,5 @@
+# Day 3 step 9: ros2 bag convert -o config/bag_mcap.yaml  ->  the same recording as MCAP, no compression.
+output_bags:
+  - uri: /work/data/step9/hallway_mcap
+    storage_id: mcap
+    all_topics: true

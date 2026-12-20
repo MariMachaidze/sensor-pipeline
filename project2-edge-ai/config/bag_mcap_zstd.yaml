@@ -1,0 +1,7 @@
+# Day 3 step 9: ros2 bag convert -o config/bag_mcap_zstd.yaml  ->  MCAP, compressed with zstd.
+# zstd_fast: MCAP packs messages into chunks and compresses each chunk (fast setting, not the smallest).
+output_bags:
+  - uri: /work/data/step9/hallway_mcap_zstd
+    storage_id: mcap
+    storage_preset_profile: zstd_fast
+    all_topics: true
