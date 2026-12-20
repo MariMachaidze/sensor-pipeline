@@ -1,0 +1,6 @@
+rung,model,file_mb,peak_mb,inference_ms,p95_ms,fp32_boxes,found_again,extra,overlap
+"FP32, graph optimizations off",models/yolo11n.onnx,10.7,169,28.6,29.1,217,217,0,1.0
+FP32 + graph optimizations,models/yolo11n.onnx,10.7,161,28.0,28.3,217,217,0,1.0
+INT8 dynamic,models/yolo11n_int8_dynamic.onnx,3.0,158,22.6,23.1,217,203,21,0.942
+"INT8 static, every step",models/yolo11n_int8_all.onnx,3.2,120,13.4,13.6,217,0,0,0.0
+"INT8 static, decode in FP32",models/yolo11n_int8.onnx,3.3,125,15.7,16.1,217,213,9,0.98

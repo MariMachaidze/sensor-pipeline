@@ -1,0 +1,5 @@
+model,map50_95,map50
+models/yolo11n.onnx,0.508,0.678
+models/yolo11n_int8_dynamic.onnx,0.451,0.626
+models/yolo11n_int8_all.onnx,0.0,0.0
+models/yolo11n_int8.onnx,0.49,0.664
