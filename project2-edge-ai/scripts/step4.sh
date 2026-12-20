@@ -20,7 +20,7 @@ docker build -q -f docker/Dockerfile.export -t edge-export docker >/dev/null
 # with the bigger shared-memory area (config/fastdds_big_shm.xml). /dev/shm needs room for it.
 ros() {
     docker run --rm --shm-size=256m -e FASTRTPS_DEFAULT_PROFILES_FILE=/config/fastdds_big_shm.xml \
-        -v "$P2/ros2_ws:/ws" -v "$R2B:/data:ro" -v "$P2/models:/models:ro" -v "$P2/config:/config:ro" \
+        -v "$P2/ros2_ws:/ws" -v "$P2/../day1-cpp/include:/day1/include:ro" -v "$R2B:/data:ro" -v "$P2/models:/models:ro" -v "$P2/config:/config:ro" \
         -v "$P2/results:/results" -e MAKEFLAGS=-j3 edge-ros \
         bash -c "source /opt/ros/jazzy/setup.bash; [ -f install/setup.bash ] && source install/setup.bash; $1"
 }
@@ -55,7 +55,7 @@ live() {   # $1 = name, $2 = model threads
     ros "timeout -s INT $((RUN_SECONDS + 5)) ros2 run camera_hal camera_node --ros-args \
              -p camera_type:=camera_hal::RecordedCamera -p path:=/data/r2b_hallway \
              -p topic:=hawk_0_left_rgb_image -p wait_for_listener:=true > /results/step4/camera_$1.log 2>&1 &
-         timeout -s INT $RUN_SECONDS ros2 run detector detector_node --ros-args -p threads:=$2 \
+         timeout -s INT $RUN_SECONDS ros2 run detector detector_node --ros-args -p threads:=$2 -p seats:=0 \
              -p timing_csv:=/results/step4/live_$1.csv -p save_picture:=/results/step4/detections_$1.jpg \
              > /results/step4/detector_$1.log 2>&1
          wait"

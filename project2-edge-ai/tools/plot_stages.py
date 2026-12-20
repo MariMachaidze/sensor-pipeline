@@ -28,7 +28,11 @@ def read(path):
 
 def medians(rows):
     m = lambda key: statistics.median(float(r[key]) for r in rows)
-    return {'waited': m('waited_ms'), 'inference': m('inference_ms'),
+    if 'waited_ms' in rows[0]:
+        waited = m('waited_ms')
+    else:   # step 5 node: waited is split into travel + our queue
+        waited = statistics.median(float(r['travel_ms']) + float(r['queue_ms']) for r in rows)
+    return {'waited': waited, 'inference': m('inference_ms'),
             'other': m('preprocess_ms') + m('postprocess_ms') + m('publish_ms')}
 
 

@@ -1,6 +1,13 @@
-// Day 3 step 4: the detector as a ROS 2 node, on the real r2b robot pictures from the step-2 camera.
-// For every picture it measures 5 times (milliseconds):
-//   waited       the camera stamped it -> we started on it (travel + time in the waiting room)
+// Day 3 steps 4-5: the detector as a ROS 2 node, on the real r2b robot pictures from the step-2 camera.
+//
+// Step 5: the ROS callback no longer runs the model. It only MOVES the picture into a drop-oldest
+// queue (Day 1 step 15) and returns at once. A second thread, the worker, takes the newest picture
+// and runs the model. With 1 seat the worker always gets the newest picture: fresh boxes.
+// seats = 0 keeps the step 4 way (the model runs inside the callback), for comparison.
+//
+// For every picture it measures (milliseconds):
+//   travel       the camera stamped it -> our callback got it (DDS + ROS's own waiting room)
+//   queue        our callback -> the worker took it (our drop-oldest queue; 0 with seats = 0)
 //   preprocess, inference, postprocess   the three stages (yolo.cpp)
 //   publish      boxes -> ROS message -> sent
 // One line per picture goes to a CSV file (timing_csv) for the chart; a summary is printed at the end.
@@ -10,6 +17,8 @@
 #include <fstream>
 #include <memory>
 #include <string>
+#include <thread>
+#include <type_traits>
 #include <vector>
 
 #include <opencv2/imgcodecs.hpp>
@@ -18,6 +27,7 @@
 #include "detector/stats.hpp"
 #include "detector/yolo.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "robot/drop_oldest_queue.hpp"   // from day1-cpp/include (see CMakeLists.txt)
 #include "sensor_msgs/msg/image.hpp"
 #include "vision_msgs/msg/detection2_d_array.hpp"
 
@@ -32,11 +42,20 @@ double ms_since(Clock::time_point start) {
     return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
 }
 
+// One picture on its way from the ROS callback to the worker.
+struct Frame {
+    std::unique_ptr<Image> msg;   // the 6.9 MB message: only this pointer (8 bytes) moves, never the pixels
+    Clock::time_point arrived;    // when our callback got it
+    double travel_ms;             // camera stamp -> our callback
+};
+// The compiler checks "never copy": unique_ptr can't be copied, so neither can a Frame.
+static_assert(!std::is_copy_constructible_v<Frame>, "a Frame must only ever be moved");
+
 struct Row {   // one picture = one line of the CSV file
     double at_s;   // seconds since the first picture
-    double waited, preprocess, inference, postprocess, publish;
+    double travel, queue, preprocess, inference, postprocess, publish;
     std::size_t found;
-    double total() const { return waited + preprocess + inference + postprocess + publish; }
+    double total() const { return travel + queue + preprocess + inference + postprocess + publish; }
 };
 
 }  // namespace
@@ -46,6 +65,7 @@ public:
     DetectorNode() : Node("detector") {
         const auto model = declare_parameter<std::string>("model", "/models/yolo11n.onnx");
         const int threads = declare_parameter<int>("threads", 0);   // 0 = one per CPU core
+        const int seats = declare_parameter<int>("seats", 1);       // 0 = step 4 way, no queue of ours
         csv_path_ = declare_parameter<std::string>("timing_csv", "");
         save_to_ = declare_parameter<std::string>("save_picture", "");   // picture #30 with its boxes
 
@@ -63,31 +83,43 @@ public:
         RCLCPP_INFO(get_logger(), "model loaded in %.0f ms | warm-up: first run %.0f ms, second run %.0f ms",
                     load_ms, first.inference, second.inference);
 
-        // 3. Only now start listening. The camera (wait_for_listener) starts when we are ready.
-        //    Sensor-data QoS = keep the last 5 pictures: the waiting room has 5 seats.
+        // 3. Step 5: our queue and the worker thread that empties it.
+        if (seats > 0) {
+            queue_ = std::make_unique<robot::DropOldestQueue<Frame>>(static_cast<std::size_t>(seats));
+            worker_ = std::jthread([this] { work(); });
+            RCLCPP_INFO(get_logger(), "drop-oldest queue with %d seat(s); a worker thread runs the model", seats);
+        } else {
+            RCLCPP_INFO(get_logger(), "no queue of ours: the model runs inside the ROS callback (step 4 way)");
+        }
+
+        // 4. Only now start listening. The camera (wait_for_listener) starts when we are ready.
+        //    Sensor-data QoS = ROS keeps the last 5 pictures for us (its own waiting room).
         publisher_ = create_publisher<Detections>("detections", 10);
         subscription_ = create_subscription<Image>("camera/image_raw", rclcpp::SensorDataQoS(),
-                                                   [this](Image::UniquePtr msg) { on_picture(*msg); });
-        report_ = create_wall_timer(1s, [this] { report(); });
+                                                   [this](Image::UniquePtr msg) { on_picture(std::move(msg)); });
     }
 
-    // After Ctrl+C: the summary table, and the CSV file for the chart.
-    void finish() const {
-        if (rows_.empty()) {
-            std::printf("RESULT checked 0 pictures\n");
-            return;
-        }
+    ~DetectorNode() override { stop(); }   // never leave the worker asleep in pop()
+
+    // After Ctrl+C: stop the worker, then the summary table and the CSV file for the chart.
+    void finish() {
+        stop();
+        const std::size_t dropped = queue_ ? queue_->dropped() : 0;
+        std::printf("PICTURES reached us %zu | thrown out by our queue %zu | checked %zu | left at the end %zu\n",
+                    received_, dropped, rows_.size(), left_);
+        if (rows_.empty()) return;
         const double seconds = std::chrono::duration<double>(last_ - first_).count();
         std::printf("RESULT checked %zu pictures in %.1f s = %.1f per second\n", rows_.size(), seconds,
                     seconds > 0 ? static_cast<double>(rows_.size() - 1) / seconds : 0.0);
-        std::printf("  %-26s %7s %7s %7s\n", "ms per picture", "median", "p95", "worst");
+        std::printf("  %-30s %7s %7s %7s\n", "ms per picture", "median", "p95", "worst");
         const auto line = [this](const char* name, double (*get)(const Row&)) {
             std::vector<double> values;
             for (const Row& r : rows_) values.push_back(get(r));
-            std::printf("  %-26s %7.1f %7.1f %7.1f\n", name, detector::percentile(values, 50),
+            std::printf("  %-30s %7.1f %7.1f %7.1f\n", name, detector::percentile(values, 50),
                         detector::percentile(values, 95), detector::percentile(values, 100));
         };
-        line("waited (travel + queue)", [](const Row& r) { return r.waited; });
+        line("travel (camera -> callback)", [](const Row& r) { return r.travel; });
+        line("queue (callback -> worker)", [](const Row& r) { return r.queue; });
         line("preprocess", [](const Row& r) { return r.preprocess; });
         line("inference", [](const Row& r) { return r.inference; });
         line("postprocess", [](const Row& r) { return r.postprocess; });
@@ -96,19 +128,46 @@ public:
 
         if (csv_path_.empty()) return;
         std::ofstream csv(csv_path_);
-        csv << "picture,at_s,waited_ms,preprocess_ms,inference_ms,postprocess_ms,publish_ms,found\n";
+        csv << "picture,at_s,travel_ms,queue_ms,preprocess_ms,inference_ms,postprocess_ms,publish_ms,found\n";
         for (std::size_t i = 0; i < rows_.size(); ++i) {
             const Row& r = rows_[i];
-            csv << i + 1 << ',' << r.at_s << ',' << r.waited << ',' << r.preprocess << ',' << r.inference << ','
-                << r.postprocess << ',' << r.publish << ',' << r.found << '\n';
+            csv << i + 1 << ',' << r.at_s << ',' << r.travel << ',' << r.queue << ',' << r.preprocess << ','
+                << r.inference << ',' << r.postprocess << ',' << r.publish << ',' << r.found << '\n';
         }
         std::printf("timing of every picture saved to %s\n", csv_path_.c_str());
     }
 
 private:
-    void on_picture(const Image& msg) {
+    // ROS callback (the executor thread). With a queue it must be quick: hand over and return.
+    void on_picture(Image::UniquePtr msg) {
+        ++received_;
         // Both processes read the same clock (same computer), so "now - stamp" is fair.
-        const double waited = (now() - rclcpp::Time(msg.header.stamp)).seconds() * 1e3;
+        const double travel = (now() - rclcpp::Time(msg->header.stamp)).seconds() * 1e3;
+        if (!queue_) {                     // step 4 way: the model runs right here, ROS's room fills up
+            process(*msg, travel, 0.0);
+            return;
+        }
+        queue_->push(Frame{std::move(msg), Clock::now(), travel});   // a full seat throws out the OLDEST
+    }
+
+    // Worker thread: take the newest picture, run the model, repeat. Ends when the queue is closed.
+    void work() {
+        while (auto frame = queue_->pop()) {
+            if (!rclcpp::ok()) {           // Ctrl+C: don't start new pictures, just count what's left
+                ++left_;
+                continue;
+            }
+            process(*frame->msg, frame->travel_ms, ms_since(frame->arrived));
+        }
+    }
+
+    void stop() {
+        if (queue_) queue_->close();       // wakes the worker; it finishes its picture and drains the rest
+        if (worker_.joinable()) worker_.join();
+    }
+
+    // Runs in ONE thread only: the worker (seats > 0) or the executor (seats = 0). So rows_ needs no lock.
+    void process(const Image& msg, double travel, double queued) {
         if ((msg.encoding != "rgb8" && msg.encoding != "bgr8") ||
             msg.data.size() < static_cast<std::size_t>(msg.step) * msg.height) {
             RCLCPP_WARN_ONCE(get_logger(), "skipping '%s' pictures: only whole rgb8 and bgr8 are supported",
@@ -116,7 +175,7 @@ private:
             return;
         }
         const auto started = Clock::now();
-        if (rows_.empty()) first_ = started;
+        if (rows_.empty()) first_ = last_report_ = started;
         // A view of the message's bytes: no copy of the 6.9 MB (step 2's save() did the same).
         const cv::Mat picture(static_cast<int>(msg.height), static_cast<int>(msg.width), CV_8UC3,
                               const_cast<std::uint8_t*>(msg.data.data()), msg.step);
@@ -140,26 +199,29 @@ private:
             out->detections.push_back(std::move(box));
         }
         publisher_->publish(std::move(out));
-        rows_.push_back({std::chrono::duration<double>(started - first_).count(), waited, t.preprocess,
+        rows_.push_back({std::chrono::duration<double>(started - first_).count(), travel, queued, t.preprocess,
                          t.inference, t.postprocess, ms_since(start), found.size()});
 
         last_ = Clock::now();
         latest_.clear();
         for (const auto& d : found) latest_ += d.name + " " + std::to_string(d.score).substr(0, 4) + ", ";
         if (rows_.size() == 30 && !save_to_.empty()) save(picture, msg.encoding == "rgb8", found);
+        if (last_ - last_report_ >= 1s) report();
     }
 
-    void report() {
+    void report() {   // once a second, from the same thread as process()
         const std::size_t n = rows_.size() - reported_;
-        if (n == 0) return;
-        double waited = 0, inference = 0;
+        double travel = 0, queue = 0, inference = 0;
         for (std::size_t i = reported_; i < rows_.size(); ++i) {
-            waited += rows_[i].waited;
+            travel += rows_[i].travel;
+            queue += rows_[i].queue;
             inference += rows_[i].inference;
         }
-        RCLCPP_INFO(get_logger(), "last second: %zu pictures checked | average waited %.0f ms, inference %.0f ms | "
-                    "latest: %s", n, waited / n, inference / n, latest_.empty() ? "nothing" : latest_.c_str());
+        RCLCPP_INFO(get_logger(), "last second: %zu pictures checked | average travel %.0f ms, queue %.0f ms, "
+                    "inference %.0f ms | latest: %s", n, travel / n, queue / n, inference / n,
+                    latest_.empty() ? "nothing" : latest_.c_str());
         reported_ = rows_.size();
+        last_report_ = last_;
     }
 
     void save(const cv::Mat& picture, bool is_rgb, const std::vector<detector::Detection>& found) const {
@@ -178,11 +240,12 @@ private:
     std::unique_ptr<detector::YoloDetector> yolo_;
     rclcpp::Publisher<Detections>::SharedPtr publisher_;
     rclcpp::Subscription<Image>::SharedPtr subscription_;
-    rclcpp::TimerBase::SharedPtr report_;
     std::string csv_path_, save_to_, latest_;
     std::vector<Row> rows_;
-    std::size_t reported_ = 0;
-    Clock::time_point first_, last_;
+    std::size_t reported_ = 0, received_ = 0, left_ = 0;
+    Clock::time_point first_, last_, last_report_;
+    std::unique_ptr<robot::DropOldestQueue<Frame>> queue_;   // null when seats = 0
+    std::jthread worker_;                                     // last: started after everything it uses exists
 };
 
 int main(int argc, char** argv) {

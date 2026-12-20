@@ -33,6 +33,11 @@ foreach(part core imgproc imgcodecs)
   target_link_libraries(opencv_parts INTERFACE ${OPENCV_${part}})
 endforeach()
 
+# Day 1's drop-oldest queue (step 5). It is one header, kept in day1-cpp/include.
+# In the container that folder is mounted at /day1/include; outside, it is found next to this repo folder.
+find_path(DAY1_INCLUDE_DIR robot/drop_oldest_queue.hpp
+  PATHS /day1/include ${CMAKE_CURRENT_SOURCE_DIR}/../../../../day1-cpp/include REQUIRED NO_DEFAULT_PATH)
+
 # 1. The detector itself, with no ROS in it: the node, the picture tool and the tests all use it.
 add_library(yolo STATIC src/yolo.cpp)
 target_include_directories(yolo PUBLIC include)
@@ -41,6 +46,7 @@ target_link_libraries(yolo PUBLIC ort opencv_parts)
 # 2. The ROS node: pictures in, boxes out, every stage timed.
 add_executable(detector_node src/detector_node.cpp)
 target_link_libraries(detector_node PRIVATE yolo rclcpp::rclcpp ${sensor_msgs_TARGETS} ${vision_msgs_TARGETS})
+target_include_directories(detector_node PRIVATE ${DAY1_INCLUDE_DIR})
 
 # 3. The C++ twin of tools/detect_onnx.py: one picture file, same printout as Python.
 add_executable(detect_picture src/detect_picture.cpp)
