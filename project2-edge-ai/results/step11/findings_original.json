@@ -1,0 +1,58 @@
+[
+ {
+  "kind": "clock_ahead",
+  "topic": "d455_1_imu",
+  "start": 0.0,
+  "end": 4.956,
+  "text": "stamps 21 ms ahead of the recorder: recorded before it was made?"
+ },
+ {
+  "kind": "missing",
+  "topic": "d455_1_imu",
+  "start": 1.696,
+  "end": 1.756,
+  "text": "~1 missing: a 60 ms pause on the sensor clock (usual 35 ms)"
+ },
+ {
+  "kind": "missing",
+  "topic": "d455_1_left_ir_camera_info",
+  "start": 1.751,
+  "end": 1.811,
+  "text": "~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)"
+ },
+ {
+  "kind": "missing",
+  "topic": "d455_1_left_ir_image",
+  "start": 1.751,
+  "end": 1.811,
+  "text": "~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)"
+ },
+ {
+  "kind": "missing",
+  "topic": "d455_1_right_ir_camera_info",
+  "start": 1.752,
+  "end": 1.813,
+  "text": "~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)"
+ },
+ {
+  "kind": "missing",
+  "topic": "d455_1_right_ir_image",
+  "start": 1.752,
+  "end": 1.813,
+  "text": "~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)"
+ },
+ {
+  "kind": "missing",
+  "topic": "d455_1_rgb_camera_info",
+  "start": 1.753,
+  "end": 1.814,
+  "text": "~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)"
+ },
+ {
+  "kind": "missing",
+  "topic": "d455_1_rgb_image",
+  "start": 1.753,
+  "end": 1.814,
+  "text": "~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)"
+ }
+]

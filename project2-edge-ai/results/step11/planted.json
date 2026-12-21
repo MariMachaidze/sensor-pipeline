@@ -1,0 +1,32 @@
+[
+  {
+    "kind": "missing",
+    "topic": "d455_1_depth_image",
+    "start": 2.5,
+    "end": 3.0,
+    "story": "the depth camera drops out for 0.5 s (a RealSense on a busy USB link)"
+  },
+  {
+    "kind": "stopped",
+    "topic": "hawk_0_right_rgb_image",
+    "start": 3.5,
+    "end": 4.9933056,
+    "story": "the right camera's driver crashes at 3.5 s and never comes back"
+  },
+  {
+    "kind": "late",
+    "topic": "hawk_0_left_rgb_image",
+    "start": 1.0,
+    "end": 2.0,
+    "delay": 0.2,
+    "story": "the left camera is delivered 200 ms late for 1 s (a busy CPU); nothing is lost"
+  },
+  {
+    "kind": "clock_ahead",
+    "topic": "pandar_xt_32_0_lidar",
+    "start": 0.0,
+    "end": 4.9933056,
+    "offset": 0.5,
+    "story": "the lidar's clock runs 0.5 s ahead (it lost its time sync)"
+  }
+]

@@ -1,0 +1,6 @@
+PLANTED 4 problems: 2001 messages in, 1941 out, in 9.4 s -> data/step11/hallway_planted
+  missing      d455_1_depth_image       the depth camera drops out for 0.5 s (a RealSense on a busy USB link) (15 messages removed)
+  stopped      hawk_0_right_rgb_image   the right camera's driver crashes at 3.5 s and never comes back (45 messages removed)
+  late         hawk_0_left_rgb_image    the left camera is delivered 200 ms late for 1 s (a busy CPU); nothing is lost
+  clock_ahead  pandar_xt_32_0_lidar     the lidar's clock runs 0.5 s ahead (it lost its time sync)
+  answer key: results/step11/planted.json (the triage tool does not read it)

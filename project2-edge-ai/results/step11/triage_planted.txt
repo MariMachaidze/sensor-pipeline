@@ -1,0 +1,27 @@
+TRIAGE data/step11/hallway_planted | 15 topics, 4.99 s, 1941 messages | read in 5.5 s
+   #  kind         topic                         when (s)    what
+   1  CLOCK AHEAD  d455_1_imu                    0.00-4.96   stamps 21 ms ahead of the recorder: recorded before it was made?  (already in the original)
+   2  CLOCK AHEAD  pandar_xt_32_0_lidar          0.00-4.80   stamps 475 ms ahead of the recorder: recorded before it was made?
+   3  LATE         hawk_0_left_rgb_image         1.21-2.17   34 messages up to 209 ms later than usual (usually recorded 59 ms after the stamp)
+   4  MISSING      d455_1_imu                    1.70-1.76   ~1 missing: a 60 ms pause on the sensor clock (usual 35 ms)  (already in the original)
+   5  MISSING      d455_1_left_ir_camera_info    1.75-1.81   ~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)  (already in the original)
+   6  MISSING      d455_1_left_ir_image          1.75-1.81   ~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)  (already in the original)
+   7  MISSING      d455_1_right_ir_camera_info   1.75-1.81   ~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)  (already in the original)
+   8  MISSING      d455_1_right_ir_image         1.75-1.81   ~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)  (already in the original)
+   9  MISSING      d455_1_rgb_camera_info        1.75-1.81   ~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)  (already in the original)
+  10  MISSING      d455_1_rgb_image              1.75-1.81   ~1 missing: a 60 ms pause on the sensor clock (usual 33 ms)  (already in the original)
+  11  MISSING      d455_1_depth_image            2.49-3.02   ~15 missing: a 532 ms pause on the sensor clock (usual 33 ms)
+  12  STOPPED      hawk_0_right_rgb_image        3.48-4.99   last message at 3.48 s, then silent for 1.52 s (usual pause 32 ms)
+  12 findings. What each kind usually means:
+    CLOCK AHEAD  time sync (PTP/NTP) is broken: fusing this sensor with others will mismatch in time
+    LATE         delivery was held up (busy CPU, full network, slow disk); the data is all there
+    MISSING      a sensor or its link dropped data: cable, USB or network bandwidth, overloaded driver
+    STOPPED      the driver crashed or the device disconnected (a health monitor should say ERROR)
+
+GRADING against the answer key results/step11/planted.json
+  FOUND as #11 missing      d455_1_depth_image       planted 2.50-3.00 s: the depth camera drops out for 0.5 s (a RealSense on a busy USB link)
+  FOUND as #12 stopped      hawk_0_right_rgb_image   planted 3.50-4.99 s: the right camera's driver crashes at 3.5 s and never comes back
+  FOUND as #3  late         hawk_0_left_rgb_image    planted 1.00-2.00 s: the left camera is delivered 200 ms late for 1 s (a busy CPU); nothing is lost
+  FOUND as #2  clock_ahead  pandar_xt_32_0_lidar     planted 0.00-4.99 s: the lidar's clock runs 0.5 s ahead (it lost its time sync)
+  the other 8: 8 already in the original bag, 0 false alarm(s)
+CHECK finds every planted problem: yes (4 of 4) | false alarms: 0
