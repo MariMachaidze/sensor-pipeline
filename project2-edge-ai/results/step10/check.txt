@@ -1,0 +1,29 @@
+BAG data/step10/blackbox_20261221_110852 | mcap, no rosbag2 compression | 0.20 GB on disk | 29.99 s | 951 messages | read in 0.4 s
+  topic                         type        count bag info rate Hz count/dur size MB  MB/s recorded-stamp gaps: recorded sensor
+  /camera/image_raw             Image          29       29    0.96      0.97    6.91     7           3 ms              0      0
+  /detections                   Detection2DArray   891      891   29.83     29.71    0.00     0          26 ms              3      3
+  /diagnostics                  DiagnosticArray    30       30    1.00      1.00    0.00     0           0 ms              0      0
+  /error                        String          1        1       -         -    0.00     0              -              0      -
+  GAPS the sensor clock confirms (a message really missing): 3
+    /detections: 63 ms pause at 16.04 s (about 1 message(s) missing)
+    /detections: 55 ms pause at 22.14 s (about 1 message(s) missing)
+    /detections: 209 ms pause at 25.51 s (about 5 message(s) missing)
+  CHECK counts match ros2 bag info: yes | rates within 1% of count / duration: yes | all data together 7 MB/s
+  FINGERPRINT aa0be564d1dbc48c
+
+THE ERROR "detector: detector not running"
+  topic                count   oldest   newest   (seconds before the error)
+  /camera/image_raw       29    29.98     0.91
+  /detections            891    29.99     0.15
+  /diagnostics            30    29.01     0.00
+  /error                   1     0.00     0.00
+
+THE STORY
+  health, one status a second: OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK ERROR
+     1.0 s before: OK    OK | fps 30.0, latency_ms 26, cpu_used 1.56, ram_mb 199
+     0.0 s before: ERROR detector not running | fps 25.9, latency_ms 26, cpu_used 0.00, ram_mb 0
+  last boxes: 0.15 s before the error
+  last pictures (one per second kept): 0.91 s before the error
+
+CHECK /error is the newest message: yes | nothing older than 30 s: yes | the full 30 s are there (oldest 29.99 s before): yes
+CHECK the bag holds the 30 s before the error: yes

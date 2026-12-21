@@ -7,6 +7,7 @@ It watches the detector from the OUTSIDE, without changing a line of the detecto
   - the budget: the container's limits from /sys/fs/cgroup (step 7). So it runs in the detector's
     container, and shares its budget.
 The same status also goes to /diagnostics, ROS's standard health topic (Foxglove and rqt show it).
+Step 10: when the status turns ERROR, it says so ONCE on /error. The black box saves on that.
 
 Usage: ros2 run health health_monitor --ros-args -p csv:=/results/step8/health.csv
 """
@@ -21,9 +22,10 @@ from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.time import Time
+from std_msgs.msg import String
 from vision_msgs.msg import Detection2DArray
 
-from health.rules import NAMES, Limits, Second, judge
+from health.rules import ERROR, NAMES, OK, Limits, Second, judge
 
 
 def cpu_limit():
@@ -76,6 +78,8 @@ class HealthMonitor(Node):
 
         self.create_subscription(Detection2DArray, 'detections', self.on_boxes, 10)
         self.diagnostics = self.create_publisher(DiagnosticArray, '/diagnostics', 10)
+        self.errors = self.create_publisher(String, '/error', 10)
+        self.last_level = OK
         self.create_timer(1.0, self.report)
         # Both callbacks run in ONE thread (rclpy.spin), one after the other: no locks needed.
 
@@ -150,6 +154,13 @@ class HealthMonitor(Node):
         array = DiagnosticArray(status=[status])
         array.header.stamp = self.get_clock().now().to_msg()
         self.diagnostics.publish(array)
+
+        # Step 10: /error only when the status TURNS to ERROR, not every second it stays there:
+        # one error = one black box bag. (After /diagnostics, so the bag gets this last status too.)
+        if level == ERROR and self.last_level != ERROR:
+            self.errors.publish(String(data='detector: ' + '; '.join(reasons)))
+            print(f'HEALTH sent /error: detector: {"; ".join(reasons)}', flush=True)
+        self.last_level = level
 
     def summary(self):
         total = sum(self.seconds)

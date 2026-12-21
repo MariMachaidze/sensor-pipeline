@@ -1,0 +1,10 @@
+BLACKBOX   5 s | holding the last  4.4 s of 30 |  144 messages,  5 pictures |  35 MB of 400 | dropped for space 0 | memory peak 180 MB
+BLACKBOX  10 s | holding the last  9.4 s of 30 |  304 messages, 10 pictures |  69 MB of 400 | dropped for space 0 | memory peak 207 MB
+BLACKBOX  15 s | holding the last 14.4 s of 30 |  463 messages, 14 pictures |  97 MB of 400 | dropped for space 0 | memory peak 241 MB
+BLACKBOX  20 s | holding the last 19.4 s of 30 |  623 messages, 19 pictures | 132 MB of 400 | dropped for space 0 | memory peak 274 MB
+BLACKBOX  25 s | holding the last 24.4 s of 30 |  783 messages, 24 pictures | 167 MB of 400 | dropped for space 0 | memory peak 308 MB
+BLACKBOX  30 s | holding the last 29.4 s of 30 |  942 messages, 29 pictures | 201 MB of 400 | dropped for space 0 | memory peak 342 MB
+BLACKBOX  35 s | holding the last 30.0 s of 30 |  959 messages, 29 pictures | 201 MB of 400 | dropped for space 0 | memory peak 349 MB
+BLACKBOX  40 s | holding the last 30.0 s of 30 |  951 messages, 29 pictures | 201 MB of 400 | dropped for space 0 | memory peak 377 MB
+BLACKBOX saved 951 messages, 201 MB, from 30.0 s before the error "detector: detector not running" in 0.2 s -> /bags/blackbox_20261221_110852
+BLACKBOX  45 s | holding the last 30.0 s of 30 |  802 messages, 29 pictures | 201 MB of 400 | dropped for space 0 | memory peak 383 MB
